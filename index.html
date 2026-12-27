@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Hulaan Mo Charades</title>
+<meta name="claude:search" content="A charades party game with a Filipino word bank for ages 25 to 30: words, people, places, things, brands, memes, food, drinks and animals. Draw a random word, run a timer, mark it guessed or skipped, and see a history with no repeats. Pinoy charades, hulaan game.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,900&display=swap">
+<style>
+/* Layout: one column, fiesta bunting on top, word card, controls, history. */
+:root{--bg:#eef3ff;--card:#fff;--fg:#131a3a;--muted:#545d80;--line:#cfd8f3;--accent:#1f3fd1;--on-accent:#fff;--mango:#ffc21c;--on-mango:#2a1c00;--red:#d92d3a;--green:#0f7a4a;
+--display:'Bungee',Impact,sans-serif;--body:'Nunito Sans',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1230;--card:#171e45;--fg:#eef1ff;--muted:#a9b2da;--line:#2e3870;--accent:#8ea2ff;--on-accent:#0d1230;--red:#ff7a83;--green:#5fd6a0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1230;--card:#171e45;--fg:#eef1ff;--muted:#a9b2da;--line:#2e3870;--accent:#8ea2ff;--on-accent:#0d1230;--red:#ff7a83;--green:#5fd6a0;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--body)}
+.flags{height:22px;background:linear-gradient(135deg,var(--red) 25%,transparent 25%) 0 0/96px 44px,linear-gradient(225deg,var(--red) 25%,transparent 25%) 0 0/96px 44px,linear-gradient(135deg,var(--mango) 25%,transparent 25%) 32px 0/96px 44px,linear-gradient(225deg,var(--mango) 25%,transparent 25%) 32px 0/96px 44px,linear-gradient(135deg,var(--accent) 25%,transparent 25%) 64px 0/96px 44px,linear-gradient(225deg,var(--accent) 25%,transparent 25%) 64px 0/96px 44px}
+main{max-width:620px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+h1{font:400 clamp(1.6rem,8vw,2.4rem)/1.1 var(--display);margin:0;color:var(--accent)}
+h2{font:400 1.1rem var(--display);margin:0}
+p{margin:0}.muted{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:700 .95rem var(--body);color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+#music[aria-pressed="true"],.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.card{background:var(--card);border:3px solid var(--fg);border-radius:18px;box-shadow:6px 6px 0 var(--mango);padding:20px;text-align:center;min-height:210px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+#cat{font-weight:900;color:var(--muted)}
+#word{font:400 clamp(1.7rem,9vw,3rem)/1.15 var(--display);overflow-wrap:anywhere}
+#time{font:400 2rem var(--display);font-variant-numeric:tabular-nums}
+#time.low{color:var(--red)}
+#draw{background:var(--mango);color:var(--on-mango);border-color:var(--on-mango);font:400 1.25rem var(--display);padding:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+summary{cursor:pointer;font-weight:900}
+form{display:flex;flex-direction:column;gap:8px;margin-block:10px}
+input,textarea{font:400 16px var(--body);color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+ol{list-style:none;margin:0;padding:0}
+li{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+li b{flex:1;min-width:0;overflow-wrap:anywhere}
+li span{font-size:.85rem;color:var(--muted)}
+li .ok{color:var(--green);font-weight:900}li .no{color:var(--red);font-weight:900}
+</style>
+</head>
+<body>
+<div class="flags" aria-hidden="true"></div>
+<main>
+<header><h1>Hulaan Mo!</h1><p class="muted">Pinoy charades. One acts, everyone else guesses, and no word repeats.</p></header>
+<div class="row" id="cats" role="group" aria-label="Categories"></div>
+<details>
+ <summary>Add your own category</summary>
+ <form id="add">
+  <label for="cname">Category name</label><input id="cname" maxlength="30" required placeholder="Barkada">
+  <label for="cwords">Words, separated by commas or new lines</label><textarea id="cwords" rows="4" required placeholder="Inside joke, Favorite tambayan"></textarea>
+  <button type="submit">Add category</button>
+  <p id="msg" role="status"></p>
+ </form>
+ <div class="row" id="mine"></div>
+</details>
+<section class="card" aria-live="polite"><div id="cat">Ready?</div><div id="word">Draw a word</div></section>
+<div class="row" style="justify-content:space-between">
+ <div id="time">1:00</div>
+ <div class="row">
+  <select id="dur" aria-label="Round length"><option value="30">30 sec</option><option value="60" selected>60 sec</option><option value="90">90 sec</option><option value="120">2 min</option></select>
+  <button id="start" disabled>Start timer</button><button id="hide" disabled>Hide word</button>
+  <button id="music" aria-pressed="false">♪ Music off</button>
+ </div>
+</div>
+<div class="grid"><button id="got" disabled>✓ Guessed</button><button id="skip" disabled>✕ Skip</button></div>
+<button id="draw">Draw a word</button>
+<p class="muted" id="left"></p>
+<section>
+ <div class="row" style="justify-content:space-between"><h2>History</h2><span id="score" class="muted"></span></div>
+ <ol id="hist"></ol>
+ <div class="row" style="margin-top:12px"><button id="reset">Clear history</button><button id="cancel" hidden>Keep history</button></div>
+</section>
+</main>
+<script>
+const BANK={
+"Words":"Traffic|Heartbreak|Payday|Overtime|Deadline|Ghosting|Situationship|Selfie|Karaoke|Brownout|Baha|Commute|Utang|Ipon|Resign|Promotion|Interview|Jowa|Kilig|Hugot|Tampo|Gigil|Puyat|Gutom|Antok|Inuman|Reunion|Kasal|Binyag|Fiesta|Simbang Gabi|Noche Buena|Christmas Bonus|Work From Home|Night Shift|Budol|Add to Cart|Move On|Crush|LDR|Ninong|Outing|Road Trip|Sunburn|Brain Freeze|Sleepwalking|Stage Fright|Panic Buying|Hangover|Buzzer Beater",
+"People":"Manny Pacquiao|Vice Ganda|Anne Curtis|Kathryn Bernardo|Daniel Padilla|Alden Richards|Maine Mendoza|Catriona Gray|Pia Wurtzbach|Hidilyn Diaz|Carlos Yulo|Alex Eala|Michael V|Michelle Dee|Sarah Geronimo|Regine Velasquez|Moira Dela Torre|Bamboo|Gloc-9|SB19|BINI|Ben&Ben|Eraserheads|Parokya ni Edgar|Jose Rizal|Andres Bonifacio|Lapu-Lapu|Kim Chiu|Coco Martin|Marian Rivera|Dingdong Dantes|Bea Alonzo|John Lloyd Cruz|Liza Soberano|Nadine Lustre|James Reid|Piolo Pascual|Toni Gonzaga|Kuya Kim|Jessica Soho|Cong TV|Ivana Alawi|Zeinab Harake|Taylor Swift|Michael Jackson|Bruno Mars|LeBron James|Stephen Curry|Cardo Dalisay|Darna",
+"Places":"SM Mall of Asia|Divisoria|Quiapo Church|Intramuros|Luneta Park|BGC|Eastwood|Tagaytay|Baguio|Boracay|Siargao|El Nido|La Union|Vigan|Mayon Volcano|Chocolate Hills|Taal Volcano|Enchanted Kingdom|Star City|Manila Ocean Park|NAIA|EDSA|MRT Station|Jeepney Terminal|Palengke|Sari-sari Store|Computer Shop|Carinderia|Barangay Hall|Sementeryo|Videoke Bar|Milk Tea Shop|Ukay-ukay|Public CR|Call Center|Gym|Beach Resort|Hospital|Simbahan|School Canteen|Japan|South Korea|Hong Kong|Singapore|Paris|Cubao|Binondo|Sagada|Bohol|Cebu",
+"Things":"Tabo|Walis Tambo|Electric Fan|Rice Cooker|Payong|Tsinelas|Jeepney|Tricycle|Pedicab|Balikbayan Box|Videoke Machine|Monoblock Chair|Banig|Kulambo|Plantsa|Aircon|Powerbank|Charger|Earphones|Ring Light|Selfie Stick|ID Lace|Payslip|Alkansya|ATM Card|Beep Card|Face Mask|Eco Bag|Parol|Ampao|Laptop|Game Controller|Tamagotchi|Brick Game|Beyblade|Pogs|Teks|Trumpo|Sungka|Yoyo|Flash Drive|DVD Player|Nokia 3310|Toothbrush|Hair Blower|Washing Machine|Stapler|Wallet|Motorcycle Helmet|Kalendaryo",
+"Brands":"Jollibee|Mang Inasal|Chowking|Greenwich|McDonald's|KFC|Starbucks|Dunkin'|Red Ribbon|Goldilocks|Potato Corner|Angel's Burger|7-Eleven|Ministop|Mercury Drug|Watsons|SM|Puregold|Shopee|Lazada|TikTok|Facebook|Instagram|YouTube|Netflix|Spotify|GCash|Maya|Grab|Angkas|Foodpanda|Globe|Smart|DITO|PLDT|Cebu Pacific|Philippine Airlines|Penshoppe|Bench|Uniqlo|Nike|Adidas|Crocs|Havaianas|Apple|Samsung|Safeguard|Sunsilk|Mang Tomas|Lucky Me",
+"Memes":"Sana All|Edi Wow|Marites|Awit|Charot|Petmalu|Lodi|Werpa|Walwal|Hugot Lines|Jejemon|Bes|Forda Ferson|Dasurv|Sheesh|Skrrt|Delulu|Main Character|Red Flag|Green Flag|Plot Twist|Budots|Otso-Otso|Spaghetti Pababa|Trumpets Challenge|Mannequin Challenge|Ice Bucket Challenge|Salt Bae|Distracted Boyfriend|Grumpy Cat|This Is Fine|Dab|Floss Dance|Gangnam Style|Harlem Shake|Planking|Duck Face|Finger Heart|Nae Nae|Laro Tayo Squid Game|Scammer Ka|Amaccana Accla|Ang Pogi Mo|Wala Akong Pake|Ganern|Push Mo Yan|Mema|Ikaw Na|Pak Ganern|Tita Vibes",
+"Food":"Adobo|Sinigang|Kare-Kare|Lechon|Sisig|Bulalo|Tinola|Nilaga|Lumpia|Pancit|Palabok|Arroz Caldo|Goto|Champorado|Tapsilog|Longganisa|Tocino|Balut|Penoy|Isaw|Betamax|Kwek-Kwek|Fishball|Kikiam|Taho|Dirty Ice Cream|Halo-Halo|Turon|Banana Cue|Bibingka|Puto Bumbong|Kutsinta|Leche Flan|Ube Halaya|Pandesal|Ensaymada|Spanish Bread|Chicharon|Dinuguan|Laing|Bicol Express|Pinakbet|Bagnet|Inasal|Siomai|Siopao|Shawarma|Samgyupsal|Filipino Spaghetti|Buko Pie",
+"Drinks":"Milk Tea|Buko Juice|Sago't Gulaman|Calamansi Juice|Iced Coffee|3-in-1 Coffee|Barako Coffee|Salabat|Tsokolate|Milo|Chuckie|Yakult|C2|Zesto|Royal|Sarsi|Coke|Sprite|Mountain Dew|Pineapple Juice|Mango Shake|Avocado Shake|Frappuccino|Matcha Latte|Spanish Latte|Gatorade|Cobra Energy|Red Horse|San Mig Light|Pale Pilsen|Tanduay|Emperador|Ginebra|The Bar|Soju|Lambanog|Tuba|Basi|Wine|Margarita|Mojito|Fruit Punch|Soya Milk|Fresh Milk|Hot Choco|Bottled Water|Lemonade|Four Seasons|Nestea|Black Gulaman",
+"Animals":"Carabao|Tarsier|Philippine Eagle|Aso|Pusa|Manok|Baboy|Kambing|Baka|Kabayo|Butiki|Tuko|Ipis|Daga|Lamok|Langaw|Langgam|Gagamba|Palaka|Ahas|Buwaya|Pawikan|Butanding|Dolphin|Shark|Octopus|Pusit|Alimango|Hipon|Bangus|Tilapia|Kalapati|Maya Bird|Parrot|Bibe|Pabo|Unggoy|Elephant|Giraffe|Lion|Tiger|Panda|Kangaroo|Penguin|Owl|Bat|Bubuyog|Capybara|Sloth|Flamingo"
+};
+
+const CKEY="hulaan-custom-v1", norm=w=>w.toLowerCase().normalize("NFD").replace(/[^\p{L}\p{N}]/gu,"")||w.toLowerCase();
+let custom=[],ALL=[];
+try{const d=JSON.parse(localStorage.getItem(CKEY));if(Array.isArray(d))custom=d}catch(e){}
+const cats=()=>[...new Set([...Object.keys(BANK),...custom.map(c=>c.name)])];
+function rebuild(){const seen=new Set();ALL=[];
+ const lists=[...Object.entries(BANK).map(([c,s])=>[c,s.split("|")]),...custom.map(c=>[c.name,c.words])];
+ for(const [c,ws] of lists)for(let w of ws){w=w.trim();const k=norm(w);if(w&&!seen.has(k)){seen.add(k);ALL.push({w,c,k})}}}
+rebuild();
+const $=id=>document.getElementById(id), KEY="hulaan-v1";
+let hist=[],off=[],cur=null,timer=null,left=0,hidden=false,confirming=false,audio=null;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d){hist=d.hist||[];off=d.off||[]}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({hist,off}))}catch(e){}};
+const pool=()=>{const used=new Set(hist.map(h=>h.k));return ALL.filter(x=>!used.has(x.k)&&!off.includes(x.c))};
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+function stop(){clearInterval(timer);timer=null}
+function resetClock(){stop();left=+$("dur").value;$("time").textContent=fmt(left);$("time").classList.remove("low");$("start").textContent="Start timer"}
+function beep(){try{const o=audio.createOscillator();o.frequency.value=660;o.connect(audio.destination);o.start();o.stop(audio.currentTime+.6)}catch(e){}}
+function renderWord(){
+ const e=cur&&hist.find(h=>h.k===cur.k);
+ $("cat").textContent=cur?cur.c:"Ready?";
+ $("word").textContent=cur?(hidden?"• • •":cur.w):"Draw a word";
+ $("hide").textContent=hidden?"Show word":"Hide word";
+ $("hide").disabled=$("start").disabled=!cur;
+ $("got").disabled=$("skip").disabled=!e||!!e.r;
+}
+function render(){
+ const n=pool().length;
+ $("left").textContent=cats().every(c=>off.includes(c))?"Pick at least one category.":n?n+" words left in the selected categories.":"All used up. Turn on more categories or clear the history.";
+ $("draw").disabled=!n;$("draw").textContent=cur?"Next word":"Draw a word";
+ const g=hist.filter(h=>h.r==="ok").length;
+ $("score").textContent=hist.length?g+" guessed of "+hist.length:"";
+ const ol=$("hist");ol.textContent="";
+ if(!hist.length){ol.innerHTML='<li><span>Words you draw will show up here.</span></li>'}
+ [...hist].reverse().forEach((h,i)=>{const li=document.createElement("li");
+  for(const [tag,text,cls] of [["span",hist.length-i,""],["b",h.w,""],["span",h.c,""],["span",h.r==="ok"?"✓":h.r==="no"?"✕":"",h.r||""]]){const el=document.createElement(tag);el.textContent=text;el.className=cls;li.append(el)}
+  ol.append(li)});
+ $("reset").disabled=!hist.length;$("reset").textContent=confirming?"Yes, clear all "+hist.length+" words":"Clear history";$("cancel").hidden=!confirming;
+ renderWord();
+}
+let removing=null;
+const saveCustom=()=>{try{localStorage.setItem(CKEY,JSON.stringify(custom));return true}catch(e){return false}};
+function renderCats(){
+ $("cats").textContent="";$("mine").textContent="";
+ cats().forEach(c=>{const b=document.createElement("button");b.className="chip";b.textContent=c;b.setAttribute("aria-pressed",!off.includes(c));
+  b.onclick=()=>{off=off.includes(c)?off.filter(x=>x!==c):[...off,c];b.setAttribute("aria-pressed",!off.includes(c));save();render()};$("cats").append(b)});
+ custom.forEach(c=>{const b=document.createElement("button");b.type="button";
+  b.textContent=removing===c.name?"Tap again to remove "+c.name:"Remove "+(Object.hasOwn(BANK,c.name)?"my words in ":"")+c.name;
+  b.onclick=()=>{if(removing!==c.name){removing=c.name;renderCats();return}
+   removing=null;custom=custom.filter(x=>x!==c);if(!Object.hasOwn(BANK,c.name))off=off.filter(x=>x!==c.name);
+   saveCustom();save();rebuild();renderCats();render()};
+  $("mine").append(b)})}
+$("add").onsubmit=ev=>{ev.preventDefault();
+ let name=$("cname").value.trim();
+ const words=$("cwords").value.split(/[,|\n]/).map(w=>w.trim()).filter(Boolean);
+ if(!name||!words.length){$("msg").textContent="Type a category name and at least one word.";return}
+ name=cats().find(c=>c.toLowerCase()===name.toLowerCase())||name;
+ const have=new Set(ALL.map(x=>x.k)),fresh=[];
+ for(const w of words){const k=norm(w);if(!have.has(k)){have.add(k);fresh.push(w)}}
+ const skipped=words.length-fresh.length;
+ if(!fresh.length){$("msg").textContent="Those words are already in the game.";return}
+ const c=custom.find(x=>x.name===name);if(c)c.words.push(...fresh);else custom.push({name,words:fresh});
+ off=off.filter(x=>x!==name);const ok=saveCustom();save();rebuild();renderCats();render();
+ $("add").reset();
+ $("msg").textContent="Added "+fresh.length+" to "+name+"."+(skipped?" Skipped "+skipped+" already in the game.":"")+(ok?"":" This browser could not save them, so they will be gone after a refresh.")};
+renderCats();
+$("draw").onclick=()=>{const p=pool();if(!p.length)return;cur=p[Math.floor(Math.random()*p.length)];hist.push({k:cur.k,w:cur.w,c:cur.c,r:""});hidden=false;confirming=false;resetClock();save();render()};
+$("start").onclick=()=>{
+ if(timer){stop();$("start").textContent="Resume";return}
+ try{audio=audio||new AudioContext();audio.resume()}catch(e){}
+ if(left<=0)resetClock();
+ $("start").textContent="Pause";
+ timer=setInterval(()=>{left--;$("time").textContent=fmt(left);$("time").classList.toggle("low",left<=10);
+  if(left<=0){stop();beep();$("time").textContent="Time's up!";$("start").textContent="Restart"}},1000)};
+$("dur").onchange=resetClock;
+$("hide").onclick=()=>{hidden=!hidden;renderWord()};
+const mark=r=>{const e=hist.find(h=>h.k===cur.k);if(e){e.r=r;stop();$("start").textContent="Start timer";hidden=false;save();render()}};
+$("got").onclick=()=>mark("ok");$("skip").onclick=()=>mark("no");
+$("reset").onclick=()=>{if(confirming){hist=[];cur=null;confirming=false;resetClock();save()}else confirming=true;render()};
+$("cancel").onclick=()=>{confirming=false;render()};
+// Two original loops synthesized in the browser. 0 is a rest.
+// Lobby plays between rounds; game plays while the timer runs.
+const TUNES={
+ lobby:{gap:.34,len:.6,type:"sine",vol:.1,lead:[523,0,0,659,0,0,784,0,880,0,784,0,659,0,0,0,587,0,0,698,0,0,880,0,784,0,698,0,587,0,0,0],bass:[131,110,147,98]},
+ game:{gap:.145,len:.13,type:"square",vol:.05,drums:true,lead:[440,440,0,523,587,0,659,587,523,0,440,0,392,440,0,0,440,440,0,523,587,0,659,784,880,0,784,659,587,523,494,0],bass:[110,110,87,98]}};
+let band=null,step=0,at=0,playing=null,wantMusic=true;
+function note(f,t,len,type,vol){const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+len)}
+function kick(t){const o=audio.createOscillator(),g=audio.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.14)}
+function schedule(){
+ const name=timer?"game":"lobby",T=TUNES[name];
+ if(name!==playing){const timeUp=playing==="game"&&left<=0;playing=name;step=0;at=audio.currentTime+(timeUp?.9:.05)}
+ if(at<audio.currentTime)at=audio.currentTime;
+ while(at<audio.currentTime+.25){const i=step%32;if(T.lead[i])note(T.lead[i],at,T.len,T.type,T.vol);const root=T.bass[Math.floor(i/8)],rush=T.drums&&left<=10;
+  if(T.drums){note(root*(i%2?2:1),at,T.gap*.8,"sawtooth",.05);if(i%4===0||(rush&&i%2===0))kick(at);if(i%2)note(6000,at,.03,"square",.015);if(rush)note(i%2?1175:1568,at,.06,"square",.025)}
+  else if(i%2===0)note(root*(i%4?1.5:1),at,T.gap*1.4,"triangle",.11);
+  step++;at+=rush?T.gap*.8:T.gap}}
+function setMusic(on){
+ clearInterval(band);band=null;playing=null;
+ if(on){try{audio=audio||new AudioContext();audio.resume();schedule();band=setInterval(schedule,50)}catch(e){}}
+ $("music").setAttribute("aria-pressed",!!band);$("music").textContent=band?"♪ Music on":"♪ Music off"}
+$("music").onclick=()=>{wantMusic=!band;setMusic(wantMusic)};
+// Browsers block sound until a tap, so the lobby music starts on the first one.
+document.addEventListener("click",e=>{if(wantMusic&&!band&&!e.target.closest("#music"))setMusic(true)},true);
+resetClock();render();
+</script>
+</body>
+</html>
