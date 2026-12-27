@@ -45,7 +45,14 @@ dialog{width:min(520px,calc(100% - 32px));max-height:85vh;overflow:auto;backgrou
 dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog h2,dialog h3,dialog p{margin:0 0 8px}
 dialog ul{margin:0 0 14px;padding-left:20px;overflow-wrap:anywhere}
-#total{font:400 1.4rem var(--display);color:var(--accent)}
+#sumtitle{text-align:center}
+#total{text-align:center;margin-block:8px 16px}
+#num{display:block;font:400 clamp(5rem,30vw,8rem)/1 var(--display);color:var(--accent)}
+#numlabel{font-weight:900}
+#summary details{border-top:1px solid var(--line);padding-block:10px;font-size:.85rem}
+#summary summary{cursor:pointer;font-weight:900}
+#summary ul{margin:8px 0 0;max-height:180px;overflow:auto}
+#summary .row{justify-content:center}
 #count{font:400 1.2rem var(--display);text-align:center;color:var(--green)}
 form{display:flex;flex-direction:column;gap:8px;margin-block:10px}
 input,textarea{font:400 16px var(--body);color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
@@ -104,25 +111,25 @@ li .ok{color:var(--green);font-weight:900}li .no{color:var(--red);font-weight:90
 </dialog>
 <dialog id="summary" aria-labelledby="sumtitle">
  <h2 id="sumtitle">Time's up!</h2>
- <p id="total"></p>
- <h3>Guessed</h3><ul id="sumok"></ul>
- <h3>Skipped</h3><ul id="sumno"></ul>
+ <div id="total"><b id="num">0</b><span id="numlabel">words guessed</span></div>
+ <details><summary>Guessed (<span id="nok">0</span>)</summary><ul id="sumok"></ul></details>
+ <details><summary>Skipped (<span id="nno">0</span>)</summary><ul id="sumno"></ul></details>
  <p id="unanswered" class="muted"></p>
  <div class="row"><button id="again" type="button">Play again</button><button id="done" type="button">Close</button></div>
 </dialog>
 <script>
 const BANK={
-"Words":"Traffic|Heartbreak|Payday|Overtime|Deadline|Ghosting|Situationship|Selfie|Karaoke|Brownout|Baha|Commute|Utang|Ipon|Resign|Promotion|Interview|Jowa|Kilig|Hugot|Tampo|Gigil|Puyat|Gutom|Antok|Inuman|Reunion|Kasal|Binyag|Fiesta|Simbang Gabi|Noche Buena|Christmas Bonus|Work From Home|Night Shift|Budol|Add to Cart|Move On|Crush|LDR|Ninong|Outing|Road Trip|Sunburn|Brain Freeze|Sleepwalking|Stage Fright|Panic Buying|Hangover|Buzzer Beater",
-"People":"Manny Pacquiao|Vice Ganda|Anne Curtis|Kathryn Bernardo|Daniel Padilla|Alden Richards|Maine Mendoza|Catriona Gray|Pia Wurtzbach|Hidilyn Diaz|Carlos Yulo|Alex Eala|Michael V|Michelle Dee|Sarah Geronimo|Regine Velasquez|Moira Dela Torre|Bamboo|Gloc-9|SB19|BINI|Ben&Ben|Eraserheads|Parokya ni Edgar|Kim Chiu|Coco Martin|Marian Rivera|Dingdong Dantes|Bea Alonzo|John Lloyd Cruz|Liza Soberano|Nadine Lustre|James Reid|Piolo Pascual|Toni Gonzaga|Kuya Kim|Jessica Soho|Cong TV|Ivana Alawi|Zeinab Harake|Taylor Swift|Michael Jackson|Bruno Mars|LeBron James|Stephen Curry|Cardo Dalisay|Darna",
-"Places":"General Santos City|Koronadal|Tacurong|Kidapawan|Isulan|Polomolok|Tupi|Surallah|Banga|Norala|Tampakan|Midsayap|Kabacan|M'lang|Alabel|Glan|Kiamba|Maitum|Maasim|Malungon|Lebak|Kalamansig|Lake Sebu|Seven Falls|Lake Holon|Mount Matutum|Mount Apo|Asik-Asik Falls|Lake Agco|Sarangani Bay|Gumasa Beach|GenSan Fish Port|Plaza Heneral Santos|Queen Tuna Park|KCC Mall|SM City General Santos|Robinsons GenSan|Veranza Mall|Gaisano Mall|GenSan Airport|Baras Bird Sanctuary|Sarangani Highlands|Boracay|El Nido|Siargao|Baguio|Tagaytay|Vigan|La Union|Sagada|Banaue Rice Terraces|Mayon Volcano|Taal Volcano|Chocolate Hills|Cebu|Bohol|Iloilo|Bacolod|Davao|Cagayan de Oro|Zamboanga|Camiguin|Intramuros|Luneta Park|Divisoria|Quiapo Church|Binondo|BGC|SM Mall of Asia|Enchanted Kingdom|EDSA|NAIA",
-"Things":"Tabo|Walis Tambo|Electric Fan|Rice Cooker|Payong|Tsinelas|Jeepney|Tricycle|Pedicab|Balikbayan Box|Videoke Machine|Monoblock Chair|Banig|Kulambo|Plantsa|Aircon|Powerbank|Charger|Earphones|Ring Light|Selfie Stick|ID Lace|Payslip|Alkansya|ATM Card|Beep Card|Face Mask|Eco Bag|Parol|Ampao|Laptop|Game Controller|Tamagotchi|Brick Game|Beyblade|Pogs|Teks|Trumpo|Sungka|Yoyo|Flash Drive|DVD Player|Nokia 3310|Toothbrush|Hair Blower|Washing Machine|Stapler|Wallet|Motorcycle Helmet|Kalendaryo",
-"Brands":"Jollibee|Mang Inasal|Chowking|Greenwich|McDonald's|KFC|Starbucks|Dunkin'|Red Ribbon|Goldilocks|Potato Corner|Angel's Burger|7-Eleven|Ministop|Mercury Drug|Watsons|SM|Puregold|Shopee|Lazada|TikTok|Facebook|Instagram|YouTube|Netflix|Spotify|GCash|Maya|Grab|Angkas|Foodpanda|Globe|Smart|DITO|PLDT|Cebu Pacific|Philippine Airlines|Penshoppe|Bench|Uniqlo|Nike|Adidas|Crocs|Havaianas|Apple|Samsung|Safeguard|Sunsilk|Mang Tomas|Lucky Me",
-"History":"Jose Rizal|Andres Bonifacio|Lapu-Lapu|Emilio Aguinaldo|Apolinario Mabini|Antonio Luna|Melchora Aquino|Gabriela Silang|Gregorio del Pilar|Magellan|Katipunan|Cry of Pugad Lawin|Battle of Mactan|EDSA People Power|Martial Law|Philippine Flag|Independence Day|Noli Me Tangere|El Filibusterismo|Ibarra|Maria Clara|Sisa|Padre Damaso|Gomburza|Galleon Trade|Spanish Friar|American Soldier|World War II|Death March|Guerrilla|Cedula|Bahag|Balangay|Datu|Babaylan|Baybayin|Rizal Monument|Christopher Columbus|Cleopatra|Julius Caesar|Napoleon|Egyptian Pyramids|Mummy|Gladiator|Samurai|Viking|Knight|Titanic|Great Wall of China|Moon Landing",
-"Science":"Gravity|Magnet|Electricity|Lightning|Thunder|Rainbow|Earthquake|Tsunami|Typhoon|Volcanic Eruption|Eclipse|Solar System|Sun|Moon|Planet Earth|Saturn|Comet|Black Hole|Astronaut|Rocket|Satellite|Telescope|Microscope|Test Tube|Scientist|Experiment|Robot|DNA|Virus|Bacteria|Vaccine|X-ray|Skeleton|Brain|Heart|Lungs|Photosynthesis|Evolution|Fossil|Dinosaur|Atom|Evaporation|Boiling Water|Melting Ice|Friction|Echo|Shadow|Solar Panel|Albert Einstein|Isaac Newton",
-"Food":"Adobo|Sinigang|Kare-Kare|Lechon|Sisig|Bulalo|Tinola|Nilaga|Lumpia|Pancit|Palabok|Arroz Caldo|Goto|Champorado|Tapsilog|Longganisa|Tocino|Balut|Penoy|Isaw|Betamax|Kwek-Kwek|Fishball|Kikiam|Taho|Dirty Ice Cream|Halo-Halo|Turon|Banana Cue|Bibingka|Puto Bumbong|Kutsinta|Leche Flan|Ube Halaya|Pandesal|Ensaymada|Spanish Bread|Chicharon|Dinuguan|Laing|Bicol Express|Pinakbet|Bagnet|Inasal|Siomai|Siopao|Shawarma|Samgyupsal|Filipino Spaghetti|Buko Pie",
-"Drinks":"Milk Tea|Buko Juice|Sago't Gulaman|Calamansi Juice|Iced Coffee|3-in-1 Coffee|Barako Coffee|Salabat|Tsokolate|Milo|Chuckie|Yakult|C2|Zesto|Royal|Sarsi|Coke|Sprite|Mountain Dew|Pineapple Juice|Mango Shake|Avocado Shake|Frappuccino|Matcha Latte|Spanish Latte|Gatorade|Cobra Energy|Red Horse|San Mig Light|Pale Pilsen|Tanduay|Emperador|Ginebra|The Bar|Soju|Lambanog|Tuba|Basi|Wine|Margarita|Mojito|Fruit Punch|Soya Milk|Fresh Milk|Hot Choco|Bottled Water|Lemonade|Four Seasons|Nestea|Black Gulaman",
-"Animals":"Carabao|Tarsier|Philippine Eagle|Aso|Pusa|Manok|Baboy|Kambing|Baka|Kabayo|Butiki|Tuko|Ipis|Daga|Lamok|Langaw|Langgam|Gagamba|Palaka|Ahas|Buwaya|Pawikan|Butanding|Dolphin|Shark|Octopus|Pusit|Alimango|Hipon|Bangus|Tilapia|Kalapati|Maya Bird|Parrot|Bibe|Pabo|Unggoy|Elephant|Giraffe|Lion|Tiger|Panda|Kangaroo|Penguin|Owl|Bat|Bubuyog|Capybara|Sloth|Flamingo",
-"Fiction":"Rachel Green|Monica Geller|Phoebe Buffay|Joey Tribbiani|Chandler Bing|Ross Geller|Central Perk|Smelly Cat|How You Doin'|We Were on a Break|Pivot|Unagi|Phil Dunphy|Claire Dunphy|Haley Dunphy|Alex Dunphy|Luke Dunphy|Gloria Pritchett|Jay Pritchett|Manny Delgado|Mitchell Pritchett|Cameron Tucker|Fizbo the Clown|Phil's-osophy|Harry Potter|Hermione Granger|Ron Weasley|Dumbledore|Voldemort|Severus Snape|Hagrid|Dobby|Hogwarts|Quidditch|Golden Snitch|Sorting Hat|Invisibility Cloak|Expelliarmus|Platform 9 3/4|Katniss Everdeen|Peeta Mellark|Gale Hawthorne|Primrose Everdeen|Effie Trinket|Haymitch|President Snow|Mockingjay|District 12|Reaping Day|I Volunteer as Tribute|Sheldon Cooper|Leonard Hofstadter|Penny|Howard Wolowitz|Raj Koothrappali|Amy Farrah Fowler|Bernadette|Bazinga|Soft Kitty|Sheldon's Spot"
+"Words":"Sleeping|Eating|Cooking|Dancing|Singing|Swimming|Running|Driving|Crying|Laughing|Sneezing|Taking a Bath|Brushing Teeth|Washing Clothes|Sweeping|Selfie|Karaoke|Shopping|Fishing|Basketball|Volleyball|Boxing|Birthday|Wedding|Fiesta|Christmas|Brownout|Flood|Traffic|Payday|Crush|Heartbreak|Hangover|Headache|Toothache|Exam|Homework|Graduation|Interview|Commute",
+"People":"Manny Pacquiao|Vice Ganda|Anne Curtis|Kathryn Bernardo|Daniel Padilla|Alden Richards|Sarah Geronimo|Coco Martin|Marian Rivera|Dingdong Dantes|Michael Jackson|Taylor Swift|Teacher|Doctor|Nurse|Police Officer|Firefighter|Farmer|Fisherman|Driver|Vendor|Barber|Dentist|Chef|Pilot|Security Guard|Tindera|Mother|Father|Baby|Lola|Lolo|Santa Claus|Superman|Spider-Man|Batman|Darna|Zombie|Ghost|Clown",
+"Places":"General Santos City|Koronadal|Tacurong|Kidapawan|Isulan|Polomolok|Alabel|Glan|Lake Sebu|Seven Falls|Mount Apo|Mount Matutum|Sarangani Bay|Gumasa Beach|KCC Mall|SM City General Santos|Robinsons GenSan|GenSan Airport|GenSan Fish Port|Boracay|Baguio|Cebu|Davao|Manila|Tagaytay|Bohol|Palawan|Siargao|Chocolate Hills|Mayon Volcano|Luneta Park|School|Church|Hospital|Market|Beach|Mall|Sari-sari Store|Library|Airport",
+"Things":"Chair|Table|Bed|Pillow|Blanket|Mirror|Comb|Toothbrush|Soap|Towel|Umbrella|Tsinelas|Shoes|Bag|Wallet|Eyeglasses|Watch|Cellphone|Charger|Earphones|Laptop|Television|Remote Control|Electric Fan|Aircon|Rice Cooker|Refrigerator|Spoon|Fork|Cup|Broom|Tabo|Flat Iron|Guitar|Ball|Kite|Bicycle|Motorcycle|Jeepney|Tricycle",
+"Brands":"Jollibee|Mang Inasal|Chowking|McDonald's|KFC|Starbucks|Dunkin'|Red Ribbon|Goldilocks|7-Eleven|SM|Shopee|Lazada|TikTok|Facebook|Instagram|YouTube|Netflix|Spotify|GCash|Grab|Globe|Smart|Cebu Pacific|Bench|Nike|Adidas|Crocs|Apple|Samsung|Safeguard|Colgate|Lucky Me|Nescafe|Milo|Coca-Cola|Yamaha|Honda|Toyota|Disney",
+"History":"Jose Rizal|Andres Bonifacio|Lapu-Lapu|Emilio Aguinaldo|Magellan|Katipunan|EDSA People Power|Battle of Mactan|Independence Day|Philippine Flag|World War II|Soldier|Hero|King|Queen|Prince|Princess|Castle|Sword|Knight|Pirate|Cowboy|Ninja|Samurai|Viking|Gladiator|Mummy|Egyptian Pyramids|Great Wall of China|Titanic|Moon Landing|Cleopatra",
+"Science":"Rain|Sun|Moon|Star|Rainbow|Lightning|Thunder|Wind|Fire|Ice|Earthquake|Typhoon|Volcano|Magnet|Electricity|Rocket|Astronaut|Alien|Planet Earth|Telescope|Microscope|Robot|Scientist|Experiment|Dinosaur|Skeleton|Brain|Heart|Lungs|Virus|Vaccine|X-ray|Echo|Shadow|Gravity",
+"Food":"Adobo|Sinigang|Lechon|Sisig|Lumpia|Pancit|Fried Chicken|Spaghetti|Burger|Pizza|French Fries|Hotdog|Rice|Egg|Tocino|Longganisa|Balut|Isaw|Fishball|Kwek-Kwek|Taho|Ice Cream|Halo-Halo|Turon|Banana Cue|Bibingka|Pandesal|Leche Flan|Siomai|Siopao|Shawarma|Chicharon|Cake|Donut|Chocolate|Candy|Banana|Mango|Watermelon|Tuna",
+"Drinks":"Water|Coffee|Milk|Milk Tea|Buko Juice|Calamansi Juice|Iced Tea|Iced Coffee|Hot Chocolate|Softdrinks|Coke|Sprite|Royal|C2|Yakult|Chuckie|Zesto|Mango Shake|Pineapple Juice|Orange Juice|Lemonade|Sago't Gulaman|Red Horse|Tanduay|Emperador|Wine|Beer|Soju",
+"Animals":"Dog|Cat|Chicken|Rooster|Pig|Cow|Carabao|Horse|Goat|Duck|Bird|Fish|Frog|Snake|Crocodile|Turtle|Rat|Mosquito|Cockroach|Ant|Spider|Bee|Butterfly|Lizard|Monkey|Elephant|Giraffe|Lion|Tiger|Panda|Kangaroo|Penguin|Shark|Dolphin|Octopus|Crab|Shrimp|Rabbit|Bat|Owl",
+"Fiction":"Harry Potter|Hermione Granger|Ron Weasley|Voldemort|Dumbledore|Hagrid|Dobby|Hogwarts|Quidditch|Magic Wand|Flying Broom|Sorting Hat|Rachel Green|Monica Geller|Phoebe Buffay|Joey Tribbiani|Chandler Bing|Ross Geller|Central Perk|Smelly Cat|Phil Dunphy|Claire Dunphy|Gloria Pritchett|Jay Pritchett|Manny Delgado|Katniss Everdeen|Peeta Mellark|Mockingjay|Bow and Arrow|President Snow|Sheldon Cooper|Leonard Hofstadter|Penny|Howard Wolowitz|Raj Koothrappali|Bazinga"
 };
 
 const CKEY="hulaan-custom-v1", norm=w=>w.toLowerCase().normalize("NFD").replace(/[^\p{L}\p{N}]/gu,"")||w.toLowerCase();
@@ -140,7 +147,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({hist,off}))}catch(e
 const pool=()=>{const used=new Set(hist.map(h=>h.k));return ALL.filter(x=>!used.has(x.k)&&!off.includes(x.c))};
 const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 function stop(){clearInterval(timer);timer=null}
-let mode="classic",round=null,lastTap=0;
+let mode="classic",round=null,lastTap=0,hush=0;
 const DURS={classic:[[30,"30 sec"],[60,"60 sec"],[90,"90 sec"],[120,"2 min"]],frenzy:[[60,"1 min"],[120,"2 min"],[180,"3 min"],[300,"5 min"],[420,"7 min"],[600,"10 min"]]},picked={classic:60,frenzy:180};
 function fillDurs(){$("dur").textContent="";for(const [v,t] of DURS[mode])$("dur").add(new Option(t,v,false,v===picked[mode]))}
 const showTime=()=>{$("time").textContent=fmt(left);$("time").classList.toggle("low",left<=10)};
@@ -148,7 +155,7 @@ function resetClock(){stop();left=+$("dur").value;showTime()}
 // Counts from a clock time, so a long round stays accurate if the screen sleeps.
 function run(done){const end=Date.now()+left*1000;
  timer=setInterval(()=>{left=Math.max(0,Math.ceil((end-Date.now())/1000));showTime();if(!left){stop();beep();$("time").textContent="Time's up!";done()}},250)}
-function beep(){try{const o=audio.createOscillator();o.frequency.value=660;o.connect(audio.destination);o.start();o.stop(audio.currentTime+.6)}catch(e){}}
+function beep(){try{const o=audio.createOscillator();o.frequency.value=660;o.connect(audio.destination);o.start();o.stop(audio.currentTime+.6);hush=audio.currentTime+.9}catch(e){}}
 function renderWord(){
  const e=cur&&hist.find(h=>h.k===cur.k),paused=!!round&&!timer,fz=mode==="frenzy";
  $("cat").textContent=cur?cur.c:"Ready?";
@@ -171,10 +178,12 @@ function fill(id,words){$(id).textContent="";for(const w of words.length?words:[
 function endRound(title){
  const r=round,open=cur&&hist.find(h=>h.k===cur.k&&!h.r);stop();round=null;cur=null;hidden=false;
  $("sumtitle").textContent=title;
- $("total").textContent=r.ok.length+(r.ok.length===1?" word guessed":" words guessed");
+ $("num").textContent=r.ok.length;$("numlabel").textContent=r.ok.length===1?"word guessed":"words guessed";
+ $("nok").textContent=r.ok.length;$("nno").textContent=r.no.length;
+ for(const d of $("summary").querySelectorAll("details"))d.open=false;
  fill("sumok",r.ok);fill("sumno",r.no);
  $("unanswered").textContent=open?"Not answered: "+open.w:"";
- render();$("summary").showModal();
+ resetClock();render();$("summary").showModal();
 }
 function startRound(){
  if(!nextWord())return;
@@ -257,7 +266,7 @@ function note(f,t,len,type,vol){const o=audio.createOscillator(),g=audio.createG
 function kick(t){const o=audio.createOscillator(),g=audio.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.14)}
 function schedule(){
  const name=timer?"game":"lobby",T=TUNES[name];
- if(name!==playing){const timeUp=playing==="game"&&left<=0;playing=name;step=0;at=audio.currentTime+(timeUp?.9:.05)}
+ if(name!==playing){playing=name;step=0;at=Math.max(audio.currentTime+.05,hush)}
  if(at<audio.currentTime)at=audio.currentTime;
  while(at<audio.currentTime+.25){const i=step%32;if(T.lead[i])note(T.lead[i],at,T.len,T.type,T.vol);const root=T.bass[Math.floor(i/8)],rush=T.drums&&left<=10;
   if(T.drums){note(root*(i%2?2:1),at,T.gap*.8,"sawtooth",.05);if(i%4===0||(rush&&i%2===0))kick(at);if(i%2)note(6000,at,.03,"square",.015);if(rush)note(i%2?1175:1568,at,.06,"square",.025)}
